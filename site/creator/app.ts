@@ -35,7 +35,8 @@ import { colorPicker3d } from 'tosijs-3d/color-picker'
 import { studioEnvironment } from 'tosijs-3d/environment'
 import { readSkeleton, retargetClip } from 'tosijs-3d/retarget-babylon'
 import { HAIR_COLOURS } from 'tosijs-3d/hair-shading'
-import { irisColor } from 'tosijs-3d/skin-tone'
+import { irisColor, MONK_TONES } from 'tosijs-3d/skin-tone'
+import { isTyping } from 'tosijs-3d/text-entry'
 import {
   AI_CHARACTER_SOURCES,
   CHARACTER_SLOTS,
@@ -107,6 +108,7 @@ import {
   type ActionResult,
 } from './actions'
 import { DEMO_LINKS, DOC_LINKS, openLink, TOSIJS_3D_BUILDER } from './links'
+import { partOfMesh, ringFor } from './body-ring'
 import { INTRO_TEXT, INTRO_TITLE, introSeen, markIntroSeen } from './intro'
 
 /** What the shell (element.ts) gives the app. */
@@ -784,6 +786,81 @@ export async function mountCreator(
     }
     for (const k of TOSI_KEPT)
       watch(box(k), () => character.set({ [k]: plain(box(k).value) }))
+    // Press and hold on the character: a ring for the part pressed (its hair,
+    // a garment, the eyes, the skin), by mouse, touch, pad or in a headset.
+    const ringSource = {
+      get: (k: string) => box(k).value,
+      set: (k: string, v: unknown) => {
+        box(k).value = v
+      },
+      choices,
+      hairColours: Object.entries(HAIR_COLOURS).map(([name, c]) => ({
+        name,
+        base: c.base,
+      })),
+      irisColours: irisPresets,
+      eyeStyles: EYE_STYLES,
+      skinTones: MONK_TONES,
+      get madeHuman() {
+        return box('source').value === 'MakeHuman'
+      },
+    }
+    const partPressed = (mesh: BABYLON.AbstractMesh) =>
+      partOfMesh(mesh.name, character.settings, SLOTS)
+    let pressed: BABYLON.AbstractMesh | null = null
+    // The drag toward a slice would also turn the view (tosijs-3d's mesh hold
+    // leaves the camera attached, upstream #4454): it stays put while a ring
+    // is held.
+    let pinned: { a: number; b: number; r: number; t: BABYLON.Vector3 } | null =
+      null
+    // Let go: the pin outlasts the release by a few frames, or the drag's
+    // last moves turn the view as it lets go.
+    let unpinIn = 0
+    const unpin = () => {
+      if (pinned) unpinIn = 3
+    }
+    const pinView = cam.onAfterCheckInputsObservable.add(() => {
+      if (!pinned) return
+      cam.inertialAlphaOffset = cam.inertialBetaOffset = 0
+      cam.inertialRadiusOffset = cam.inertialPanningX = cam.inertialPanningY = 0
+      cam.alpha = pinned.a
+      cam.beta = pinned.b
+      cam.radius = pinned.r
+      cam.target.copyFrom(pinned.t)
+      if (unpinIn > 0 && --unpinIn === 0) pinned = null
+    })
+    window.addEventListener('pointerup', unpin)
+    window.addEventListener('pointercancel', unpin)
+    unwatch.push(() => {
+      pinView.remove()
+      window.removeEventListener('pointerup', unpin)
+      window.removeEventListener('pointercancel', unpin)
+    })
+    const ringOf = (mesh: BABYLON.AbstractMesh | null) => {
+      const items = mesh ? ringFor(partPressed(mesh), ringSource) : []
+      if (items.length)
+        pinned = {
+          a: cam.alpha,
+          b: cam.beta,
+          r: cam.radius,
+          t: cam.target.clone(),
+        }
+      return items
+    }
+    unwatch.push(
+      host.meshMenu(
+        (mesh) => {
+          const ours =
+            mesh.isDescendantOf(character.root) &&
+            !(shownHeld && mesh.isDescendantOf(shownHeld.node))
+          if (ours) pressed = mesh
+          return ours
+        },
+        {
+          menu: () => ringOf(pressed),
+        }
+      )
+    )
     // The eyes as the export draws them (tosijs-3d/eye-art), painted over
     // tosijs-3d's own after it repaints.
     const eyesLater = () => setTimeout(() => void paintEyes(scene), 0)
@@ -1198,8 +1275,7 @@ export async function mountCreator(
     handlers.redo = () => step(history.redo())
     const keys = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
-      const t = e.target as HTMLElement | null
-      if (t?.closest?.('input, textarea, [contenteditable="true"]')) return
+      if (isTyping(e)) return
       e.preventDefault()
       if (e.shiftKey) handlers.redo()
       else handlers.undo()

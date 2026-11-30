@@ -23,6 +23,12 @@
   one-handed blade follows. Exported GLBs carry the item on a `weapon_r`
   joint under the hand, where Unity and Unreal attach items of their own; it
   adds about 7 MB (the weapons' texture atlas). VRM files carry none.
+- **Press and hold on the character** for a ring of what that part can
+  change: the hair (style, colour, none), a garment (another one, or take it
+  off), the eyes (colour, eye art) or the skin (its tone). Drag toward a
+  slice and let go; a quick press or a drag turns the camera as usual. It
+  works with a mouse, a finger, a gamepad and in a headset. On a gamepad,
+  holding D-pad up shows the bar's menus as a ring too.
 - **Undo and redo** are the arrows at the top right of the panel, or ⌘Z and
   ⇧⌘Z (Ctrl on Windows and Linux). A slider's drag is one step; loading a
   character or rigging a body is one too.
@@ -109,7 +115,7 @@ yet: garments made with it don't export yet.
 
 The page itself is small. The creator loads its 3D engine and the body data
 when it opens: about 2.6 MB of script (compressed; the build fails past
-2.62 MB), 1.5 MB of animation clips from this site, and about 19 MB of models
+2.66 MB), 1.5 MB of animation clips from this site, and about 19 MB of models
 from `cdn.tosijs.net`, most of it a hair library the default character
 doesn't wear. All of it is cached after the first visit. It works best on a desktop
 or a recent flagship phone (it runs well on an iPhone 17 Pro). On a mid-range

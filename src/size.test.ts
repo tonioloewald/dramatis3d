@@ -24,6 +24,9 @@
 // retarget's foot IK (1.4 KiB). The decoder on demand is asked of tosijs-3d.
 // 76.9 KiB at tosijs-3d 0.13.0 (2026-11-13), lowered to 79: its rigged-body
 // writer bakes only when handed the baker, so the decoder is gone (#4060).
+// 79.2 KiB at tosijs-3d 0.13.3 (2026-11-30), raised to 81: its rigged-body
+// writer applies strand springs' reach (a strand that moves the model's own
+// vertices) on export, with nothing changed here.
 
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
@@ -33,7 +36,7 @@ const KiB = 1024
 
 const CEILINGS: Record<string, number> = {
   'src/three/index.ts': 7 * KiB,
-  'src/index.ts': 79 * KiB,
+  'src/index.ts': 81 * KiB,
 }
 
 async function gzipSize(entry: string): Promise<number> {
