@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "fflate": "0.8.3",
-    "tosijs-3d": "0.13.3"
+    "tosijs-3d": "0.13.4"
   },
   "peerDependencies": {
     "three": ">=0.160.0"
@@ -81,5 +81,8 @@
     "buildOutputs": [
       "dist"
     ]
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }

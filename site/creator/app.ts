@@ -808,18 +808,23 @@ export async function mountCreator(
     const partPressed = (mesh: BABYLON.AbstractMesh) =>
       partOfMesh(mesh.name, character.settings, SLOTS)
     let pressed: BABYLON.AbstractMesh | null = null
-    // The drag toward a slice would also turn the view (tosijs-3d's mesh hold
-    // leaves the camera attached, upstream #4454): it stays put while a ring
-    // is held.
+    // The drag toward a slice would also turn the view (tosijs-3d leaves the
+    // camera attached while a ring is held, upstream #4454): while one is open
+    // (b3d.radialOpen), and for a few frames after, it stays put, or the
+    // drag's last moves turn it as the ring lets go.
     let pinned: { a: number; b: number; r: number; t: BABYLON.Vector3 } | null =
       null
-    // Let go: the pin outlasts the release by a few frames, or the drag's
-    // last moves turn the view as it lets go.
     let unpinIn = 0
-    const unpin = () => {
-      if (pinned) unpinIn = 3
-    }
     const pinView = cam.onAfterCheckInputsObservable.add(() => {
+      if (host.radialOpen) {
+        unpinIn = 3
+        pinned ??= {
+          a: cam.alpha,
+          b: cam.beta,
+          r: cam.radius,
+          t: cam.target.clone(),
+        }
+      }
       if (!pinned) return
       cam.inertialAlphaOffset = cam.inertialBetaOffset = 0
       cam.inertialRadiusOffset = cam.inertialPanningX = cam.inertialPanningY = 0
@@ -827,26 +832,9 @@ export async function mountCreator(
       cam.beta = pinned.b
       cam.radius = pinned.r
       cam.target.copyFrom(pinned.t)
-      if (unpinIn > 0 && --unpinIn === 0) pinned = null
+      if (!host.radialOpen && --unpinIn <= 0) pinned = null
     })
-    window.addEventListener('pointerup', unpin)
-    window.addEventListener('pointercancel', unpin)
-    unwatch.push(() => {
-      pinView.remove()
-      window.removeEventListener('pointerup', unpin)
-      window.removeEventListener('pointercancel', unpin)
-    })
-    const ringOf = (mesh: BABYLON.AbstractMesh | null) => {
-      const items = mesh ? ringFor(partPressed(mesh), ringSource) : []
-      if (items.length)
-        pinned = {
-          a: cam.alpha,
-          b: cam.beta,
-          r: cam.radius,
-          t: cam.target.clone(),
-        }
-      return items
-    }
+    unwatch.push(() => pinView.remove())
     unwatch.push(
       host.meshMenu(
         (mesh) => {
@@ -857,7 +845,8 @@ export async function mountCreator(
           return ours
         },
         {
-          menu: () => ringOf(pressed),
+          menu: () =>
+            pressed ? ringFor(partPressed(pressed), ringSource) : [],
         }
       )
     )

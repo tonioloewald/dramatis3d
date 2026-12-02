@@ -6,7 +6,7 @@
       "name": "dramatis",
       "dependencies": {
         "fflate": "0.8.3",
-        "tosijs-3d": "0.13.3",
+        "tosijs-3d": "0.13.4",
       },
       "devDependencies": {
         "@babylonjs/core": "^9.35.0",
@@ -34,6 +34,9 @@
         "three",
       ],
     },
+  },
+  "overrides": {
+    "ws": "8.23.0",
   },
   "packages": {
     "@babylonjs/core": ["@babylonjs/core@9.35.0", "", {}, "sha512-qY2uU4gVC1GA7vPfLtnF57bPBBuu5nGnh9efGZVWtba9naxeeH+Nkj919vEFhoBvmiDxbRXMOBKLp/wWC0YzYA=="],
@@ -170,7 +173,7 @@
 
     "tosijs": ["tosijs@1.10.10", "", { "bin": { "tosijs": "dist/cli.mjs" } }, "sha512-nsFcBgRvhkNVGwcZUTsKw2H2s3vKo3HuztiMZe+SsF0m3Oh7hQ7uJtZlYMKbZzqfRUOTtuw1/0RUBZtV68p92A=="],
 
-    "tosijs-3d": ["tosijs-3d@0.13.3", "", { "dependencies": { "fflate": "^0.8.3" }, "peerDependencies": { "@babylonjs/core": "^9.0.0", "@babylonjs/gui": "^9.0.0", "@babylonjs/loaders": "^9.0.0", "@babylonjs/materials": "^9.0.0", "jolt-physics": "^1.1.0", "tosijs": "^1.9.2" }, "optionalPeers": ["@babylonjs/core", "@babylonjs/gui", "@babylonjs/loaders", "@babylonjs/materials", "jolt-physics"] }, "sha512-3a8IiMEWtxADNeNsTTUXsroHIBP5gd3dZEPQiXOzRn1HVEgeuNzpwXub0z7ywaKdTaIXepCb9xMtlgHZBIsprg=="],
+    "tosijs-3d": ["tosijs-3d@0.13.4", "", { "dependencies": { "fflate": "^0.8.3" }, "peerDependencies": { "@babylonjs/core": "^9.0.0", "@babylonjs/gui": "^9.0.0", "@babylonjs/loaders": "^9.0.0", "@babylonjs/materials": "^9.0.0", "iwer": "^2.5.0", "jolt-physics": "^1.1.0", "tosijs": "^1.9.2" }, "optionalPeers": ["@babylonjs/core", "@babylonjs/gui", "@babylonjs/loaders", "@babylonjs/materials", "iwer", "jolt-physics"] }, "sha512-HVASOGbKLNfECqTWuPlyRCkVHRCIhRevkNuCtU+FYGtL4qqsgNbuvznhPeG78HUgo5mA4oICvUt27DPe8O+mIQ=="],
 
     "tosijs-kilpi": ["tosijs-kilpi@1.0.1", "", {}, "sha512-WaYFCXNt63OJWo+ZXNuVM1S5YEytwHplLYq7Ez+dD0TmzJhHJnvpGigAN+CrupjJYRQSgcixrVK0o5IwuFX+FQ=="],
 
@@ -184,7 +187,7 @@
 
     "whatwg-mimetype": ["whatwg-mimetype@3.0.0", "", {}, "sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q=="],
 
-    "ws": ["ws@8.22.2", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-/rEZ2ejown2N5gxVTHUu9bVVC7ttu0/Tgzf5hbTOixR3Fs7mbbXgn2DbdbcKgJOmpQMtrIUWivtYuVMnp/W/yA=="],
+    "ws": ["ws@8.23.0", "", { "peerDependencies": { "bufferutil": "^4.0.1", "utf-8-validate": ">=5.0.2" }, "optionalPeers": ["bufferutil", "utf-8-validate"] }, "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="],
 
     "@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }
