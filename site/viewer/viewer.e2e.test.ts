@@ -32,6 +32,7 @@ import {
 } from '../../src/contracts/handoff'
 import { vrmProblems } from '../../src/vrm'
 import { glbLicences } from '../creator/actions'
+import { serveDir } from '../e2e-serve'
 
 const BROWSER = process.env.DRAMATIS_BROWSER === '1'
 const NETWORK = process.env.DRAMATIS_NETWORK === '1'
@@ -48,30 +49,6 @@ if (!BROWSER)
 let browser: Browser
 let server: ReturnType<typeof Bun.serve>
 let base = ''
-
-/** www/ as a static host serves it (GitHub Pages), plus samples/out at /samples/. */
-function serve(): ReturnType<typeof Bun.serve> {
-  const file = (dir: string, path: string): string | null => {
-    const full = normalize(join(dir, decodeURIComponent(path)))
-    if (!full.startsWith(dir)) return null
-    for (const candidate of [full, `${full}.html`, join(full, 'index.html')])
-      if (existsSync(candidate) && statSync(candidate).isFile())
-        return candidate
-    return null
-  }
-  return Bun.serve({
-    port: 0,
-    fetch(req: Request) {
-      const { pathname } = new URL(req.url)
-      const found = pathname.startsWith('/samples/')
-        ? file(SAMPLES, pathname.slice('/samples/'.length))
-        : file(WWW, pathname)
-      return found
-        ? new Response(Bun.file(found))
-        : new Response('not found', { status: 404 })
-    },
-  })
-}
 
 interface ViewerState {
   status: string
@@ -158,7 +135,7 @@ describe.skipIf(!BROWSER)('the viewer in Chromium', () => {
     })
     if (build.exitCode !== 0) throw new Error('site build failed')
     mkdirSync(SHOTS, { recursive: true })
-    server = serve()
+    server = serveDir(WWW, { '/samples/': SAMPLES })
     base = server.url.href.replace(/\/$/, '')
     const { chromium } = await import('playwright-core')
     browser = await chromium.launch({

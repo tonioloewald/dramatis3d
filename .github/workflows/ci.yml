@@ -12,7 +12,8 @@ name: CI
 #            pack on cdn.tosijs.net (buildCharacter, the VRM export, the seams).
 #   browser  DRAMATIS_BROWSER=1 DRAMATIS_NETWORK=1: the viewer e2e in Playwright's
 #            headless Chromium (WebGL on SwiftShader), including the creator ->
-#            View in three.js -> viewer path.
+#            View in three.js -> viewer path, and the creator in an emulated
+#            headset (site/creator/headset.e2e.test.ts).
 #
 # The network and browser jobs fail if any test of their tier reports NOT RUN, so a
 # tier that silently skips can't pass. The engines tier (DRAMATIS_ENGINES: Godot,
@@ -121,6 +122,19 @@ jobs:
           bun test site/viewer --reporter=junit --reporter-outfile="$RUNNER_TEMP/browser.xml"
           if grep -q '<skipped' "$RUNNER_TEMP/browser.xml"; then
             echo "::error::viewer e2e tests were skipped with DRAMATIS_BROWSER=1 DRAMATIS_NETWORK=1"
+            exit 1
+          fi
+
+      # The creator in an emulated headset (tosijs-3d/xr-emulate, Meta's iwer).
+      - name: Headset e2e (DRAMATIS_BROWSER=1 DRAMATIS_NETWORK=1)
+        shell: bash
+        env:
+          DRAMATIS_BROWSER: '1'
+          DRAMATIS_NETWORK: '1'
+        run: |
+          bun test site/creator/headset --reporter=junit --reporter-outfile="$RUNNER_TEMP/headset.xml"
+          if grep -q '<skipped' "$RUNNER_TEMP/headset.xml"; then
+            echo "::error::headset e2e tests were skipped with DRAMATIS_BROWSER=1 DRAMATIS_NETWORK=1"
             exit 1
           fi
 

@@ -23,6 +23,8 @@ TODO.md; reviews are in `reviews/`, spike and run reports in `reports/`.
   pack from cdn.tosijs.net), `DRAMATIS_BROWSER=1` (headless Chromium: `bunx playwright-core
   install chromium` once, `bun run build` first), `DRAMATIS_ENGINES=1 bun test tools/engines`
   (Godot, Blender, Babylon installed locally; Unity via `bun tools/engines/unity.ts`).
+  The creator's headset test (`site/creator/headset.e2e.test.ts`, tosijs-3d/xr-emulate) runs
+  under `DRAMATIS_BROWSER=1 DRAMATIS_NETWORK=1`.
 - `bun run build`: the site to `www/` and the library to `dist/`. `bun start` serves it with
   live rebuilds over HTTPS (run `bun run tls` once; needs mkcert); `bun run stop` stops it. Dev port 8060 (tunnel listener 8061).
   `bun run tunnel` exposes it at `dramatis.edit.dev.tosijs.net` (host from `PREVIEW_HOST` in
