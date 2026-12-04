@@ -32,6 +32,11 @@ TODO.md; reviews are in `reviews/`, spike and run reports in `reports/`.
 - `bun run test-consumer`: packs the tarball, installs it with three and without Babylon, and
   imports both entries under node and bun. Run it before any publish.
 - `bun run typecheck`, `bun run format` (`bun run format:check` in CI). Prettier never touches markdown.
+- **Hand features and fixes over as a test checklist** (practices/testing.md): after your own
+  checks, `bunx tosijs-checklist post checks.json` with `bun start` running, then
+  `bunx tosijs-checklist wait --timeout=3600` (read its exit code: 0 all 👍, 1 a 👎, 2 timed
+  out). Every dev page shows the badge, and the creator's scene bar shows the list, answerable in
+  a headset. Paste `tosijs-checklist status` into the card when closing it.
 - Bun is pinned to 1.4.2 in `.bun-version` (the practices name 1.3.14; nothing breaks on 1.4.2).
 
 ## Where things live
