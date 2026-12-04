@@ -92,7 +92,15 @@ import { decodeShareLink } from '../../src/contracts/share'
 import type { NamingProfile } from '../../src/contracts/profile'
 import type { HumanPack } from 'tosijs-3d/human-pack'
 import { readGlbClips, type GlbClipSource } from 'tosijs-3d/glb-clips'
-import { ualClips, type ExportClip } from '../../src/clips'
+import type { ExportClip } from '../../src/clips'
+import { playback3d, type PlaybackState } from 'tosijs-3d/playback-field'
+import {
+  bestTrim,
+  cleanTrim,
+  trimmedClips,
+  type ClipTrim,
+  type ClipTrims,
+} from './clip-trim'
 import {
   downloadGlb,
   downloadVrm,
@@ -154,8 +162,12 @@ const NOT_KEPT = new Set(['hideClothes', 'surfaces'])
 const TOSI_KEPT = Object.keys(DEFAULT_CHARACTER).filter((k) => !NOT_KEPT.has(k))
 // Dramatis's own settings, kept in the file beside tosijs-3d's (the build
 // reads them; tosijs-3d's character ignores them): the eye art, and the
-// clips an exported GLB carries (#3908).
-const OWN: Record<string, unknown> = { eyeStyle: 'basic', exportClips: [] }
+// clips an exported GLB carries (#3908) and where each one's loop is cut.
+const OWN: Record<string, unknown> = {
+  eyeStyle: 'basic',
+  exportClips: [],
+  clipTrims: {},
+}
 const KEPT = [...TOSI_KEPT, ...Object.keys(OWN)]
 const START: Record<string, unknown> = {
   ...Object.fromEntries(TOSI_KEPT.map((k) => [k, DEFAULT_CHARACTER[k]])),
@@ -289,6 +301,20 @@ export async function mountCreator(
     named: () => {},
     grip: (_patch: Partial<HoldGrip>) => {},
     resetGrip: () => {},
+    clipState: (): PlaybackState | null => null,
+    seek: (_t: number) => {},
+    speed: (_v: number) => {},
+    bestLoop: async () => {},
+  }
+  // The trim of the clip shown (settings.clipTrims), or none.
+  const trims = () => (box('clipTrims').value ?? {}) as ClipTrims
+  const setTrim = (trim: ClipTrim | null) => {
+    const name = String(box('clip').value)
+    const kept = { ...plain(trims()) }
+    const clean = trim && cleanTrim(trim)
+    if (clean) kept[name] = clean
+    else delete kept[name]
+    box('clipTrims').value = kept
   }
   // UNDO: the panel's settings, a step per pause in the editing.
   const history = undoHistory<Record<string, unknown>>({
@@ -447,7 +473,29 @@ export async function mountCreator(
       options: CLIPS,
       stayOpen: true,
     }),
-    toggle3d({ label: 'pause', value: box('paused') }),
+    // Play, scrub, and the trim handles: where the clip's loop is cut, for the
+    // preview and for the clip in an exported GLB (tosijs-3d's clip-edit).
+    playback3d({
+      name: 'clip playback',
+      read: () => handlers.clipState(),
+      handlePlay: (on) => {
+        box('paused').value = !on
+      },
+      handleSeek: (t) => handlers.seek(t),
+      handleSpeed: (v) => handlers.speed(v),
+      handleTrim: (from, to) => {
+        const d = handlers.clipState()?.duration || 1
+        setTrim({ from: from / d, to: to / d })
+      },
+    }),
+    row3d(
+      { gap: 8 },
+      button3d({
+        label: 'best loop',
+        handleClick: () => void handlers.bestLoop(),
+      }),
+      button3d({ label: 'whole clip', handleClick: () => setTrim(null) })
+    ),
     // Which clips an exported GLB carries (#3908): none by default, since
     // UAL's clips play on an export by name without them.
     (clipTable = table({
@@ -675,7 +723,46 @@ export async function mountCreator(
         : null
       playing?.start(true)
       ch.groundFor(playing)
-      if (box('paused').value) playing?.pause()
+      loopTrim()
+    }
+    // The preview loops over the clip's trim, where it is now if that is
+    // inside it.
+    const fps = () =>
+      playing?.targetedAnimations[0]?.animation.framePerSecond || 30
+    const duration = () => (playing ? (playing.to - playing.from) / fps() : 0)
+    // The preview's speed (the transport's menu; negative plays backwards).
+    let speed = 1
+    const loopTrim = () => {
+      if (!playing) return
+      const trim = trims()[String(box('clip').value)]
+      const d = duration()
+      const from = (trim?.from ?? 0) * d
+      const to = (trim?.to ?? 1) * d
+      const now = handlers.clipState()?.time ?? from
+      const first = playing.from
+      playing.stop()
+      playing.start(true, speed, first + from * fps(), first + to * fps())
+      playing.goToFrame(first + Math.max(from, Math.min(to, now)) * fps())
+      if (box('paused').value) playing.pause()
+    }
+    handlers.clipState = () => {
+      if (!playing) return null
+      const d = duration()
+      const trim = trims()[String(box('clip').value)]
+      const frame = playing.animatables[0]?.masterFrame ?? playing.from
+      return {
+        time: (frame - playing.from) / fps(),
+        duration: d,
+        playing: !box('paused').value,
+        speed,
+        from: (trim?.from ?? 0) * d,
+        to: (trim?.to ?? 1) * d,
+      }
+    }
+    handlers.seek = (t) => playing?.goToFrame(playing.from + t * fps())
+    handlers.speed = (v) => {
+      speed = v
+      if (playing) playing.speedRatio = v
     }
 
     // THE HELD ITEM, shown: an instance of the library's model on the shown
@@ -1283,9 +1370,7 @@ export async function mountCreator(
     // The clips an exported GLB carries come from the starter file the scene
     // plays (UAL, CC0), read once, engine-free, on first use.
     let clipFile: Promise<GlbClipSource> | undefined
-    const exportClips = async (): Promise<ExportClip[]> => {
-      const names = (box('exportClips').value as string[] | undefined) ?? []
-      if (names.length === 0) return []
+    const readClipFile = () => {
       clipFile ??= fetch(STARTER_URL)
         .then((r) => {
           if (!r.ok) throw new Error(`the clips file: ${r.status}`)
@@ -1293,8 +1378,21 @@ export async function mountCreator(
         })
         .then((b) => readGlbClips(new Uint8Array(b)))
       clipFile.catch(() => (clipFile = undefined))
-      return ualClips(await clipFile, names)
+      return clipFile
     }
+    // Each one cut where its trim says (settings.clipTrims).
+    const exportClips = async (): Promise<ExportClip[]> => {
+      const names = (box('exportClips').value as string[] | undefined) ?? []
+      if (names.length === 0) return []
+      return trimmedClips(await readClipFile(), names, trims())
+    }
+    // Best loop: the trim's ends moved to where the poses match.
+    handlers.bestLoop = async () => {
+      const name = String(box('clip').value)
+      const found = bestTrim(await readClipFile(), name, trims()[name] ?? null)
+      if (found && box('clip').value === name) setTrim(found)
+    }
+    watch(box('clipTrims'), loopTrim)
     // What the hand holds, read from the same library file (cached by now).
     let weapons: Promise<Uint8Array> | undefined
     const exportHeld = async (): Promise<ExportHeld | undefined> => {

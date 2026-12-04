@@ -224,7 +224,9 @@ tab, `ExportOptions.clips` in the library). Each one is then:
 
 A mesh body's clips are retargeted the same way, with its rig's arm space.
 VRM files carry no clips. The character file keeps the choice as
-`settings.exportClips` (clip names).
+`settings.exportClips` (clip names), and where each is trimmed as
+`settings.clipTrims` (`{ "Walk_Loop": { "from": 0.25, "to": 0.75 } }`,
+fractions of the clip); a trimmed clip is exported under its own name.
 
 ### A held item
 

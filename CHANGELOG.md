@@ -6,6 +6,8 @@ All notable changes to Dramatis. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **Trim the clips an export carries.** The Motion tab's clip has a playback bar (tosijs-3d 0.13.4's `playback3d`): play, scrub, speed, backwards, and trim handles. The preview loops over the trim, and an exported GLB carries the trimmed range under the clip's own name (`trimClip`). **best loop** moves the ends to where the poses match (`bestLoop`); **whole clip** drops the trim. Kept per clip as `settings.clipTrims` (fractions), in the character file and share links. It replaces the Motion tab's pause toggle. No library API change: the creator adds the cut clip to the clip source it exports from.
+- **The creator in an emulated headset, in CI** (`site/creator/headset.e2e.test.ts`, tosijs-3d's `xr-emulate` with Meta's iwer as a dev dependency): a session on a fake Quest 3 keeps drawing, and a controller's held trigger on the outfit opens the body's ring.
 - **Press and hold on the character** for a ring of what that part can change (tosijs-3d 0.13.3's `meshMenu`): the hair (style, colour, none), a garment (another one, or take it off, set apart so it isn't picked by accident), the eyes (colour, eye art) or the skin (the ten Monk tones). Drag toward a slice and let go. It works by mouse, touch, pad and in a headset, where it is how the creator works without its panel. A quick press or a drag still turns the view.
 
 ### Changed

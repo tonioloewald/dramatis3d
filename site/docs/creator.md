@@ -17,6 +17,13 @@
   the character (Walk, Dance and the rest; CC0, by Quaternius). The viewer
   plays them, and the character file and share links keep the choice. VRM
   files carry none.
+- **Trim a clip.** Under the clip in the Motion tab is its playback bar:
+  play, scrub, speed, and two trim handles that set where the loop starts
+  and ends. The preview loops over the trim, and an exported GLB carries the
+  trimmed range under the clip's own name. **best loop** moves the trim's
+  ends to where the poses match (UAL's clips already loop cleanly whole, so
+  it matters once you have trimmed); **whole clip** drops the trim. Each
+  clip keeps its own trim, in the character file and share links.
 - **Something in the hand.** **Hold** puts one of Tonio's weapons (guns,
   blades, a plasma blade, a buckler, a game controller; CC0) in the right
   hand. The grip is set per kind of item: adjust it on one sword and every
