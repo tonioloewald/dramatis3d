@@ -115,6 +115,7 @@ import {
   viewInUnity,
   type ActionResult,
 } from './actions'
+import { creatorHost } from './host'
 import { DEMO_LINKS, DOC_LINKS, openLink, TOSIJS_3D_BUILDER } from './links'
 import { partOfMesh, ringFor } from './body-ring'
 import { INTRO_TEXT, INTRO_TITLE, introSeen, markIntroSeen } from './intro'
@@ -185,7 +186,8 @@ export async function mountCreator(
   stage: HTMLElement,
   shell: CreatorShell
 ): Promise<CreatorApp> {
-  setAssetBase('https://cdn.tosijs.net')
+  // An app working offline loads its own copy of the starting character.
+  setAssetBase(creatorHost()?.assetBase ?? 'https://cdn.tosijs.net')
   const state = tosi({ dramatisCreator: structuredClone(START) })
     .dramatisCreator as unknown as Record<string, Box>
   const box = (k: string): Box => state[k] as Box
@@ -1537,6 +1539,8 @@ export async function mountCreator(
     }
     closeIntroOnDispose = () => closeIntro?.()
     if (!introSeen()) about()
+    const notice = creatorHost()?.notice
+    if (notice) shell.status(notice)
     resolveApp({
       about,
       view: async (w) => viewInThree(await input(), w),

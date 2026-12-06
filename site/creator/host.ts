@@ -14,6 +14,13 @@ export interface CreatorHost {
   view(url: string): void
   /** Share a link (the share sheet); false if it was not shared. */
   shareUrl(url: string, title: string): Promise<boolean>
+  /**
+   * Where tosijs-3d's assets come from, when not the CDN: the app's own copy
+   * of the starting character's files, used when the CDN cannot be reached.
+   */
+  assetBase?: string
+  /** Shown once the creator is up, e.g. that it is working offline. */
+  notice?: string
 }
 
 const KEY = '__dramatisCreatorHost'

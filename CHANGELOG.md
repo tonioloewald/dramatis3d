@@ -13,7 +13,10 @@ All notable changes to Dramatis. The format follows [Keep a Changelog](https://k
   shows the bundled viewer over the creator. The creator reads all of that from a host the app
   sets (`site/creator/host.ts`); on the web there is none and nothing changes. The creator sits
   inside the safe area (the bar ignores it). Not for the stores until it is considerably more
-  than the website. Checked on the Android emulator (all four routes) and the iOS Simulator
+  than the website. **Offline:** the app carries the starting character's CDN files (77, 5.2 MB,
+  `app/offline.json`, recorded by `app/offline-list.ts`); when the CDN does not answer at start
+  it loads them from itself and says so (checked headless with the CDN cut off: the whole
+  character, no errors, no failed requests). Checked on the Android emulator (all four routes) and the iOS Simulator
   (starts, loads the character from the CDN). Known: the viewer draws exports untextured on
   Android (tosijs-native's policy refuses three.js's `blob:` fetches), and Unity is not bundled.
 
