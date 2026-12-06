@@ -13,6 +13,7 @@
 
 import type { NamingProfile } from '../../src/contracts/profile'
 import type { CreatorApp, CreatorShell } from './app'
+import { creatorHost } from './host'
 import { onSmallDevice, PHONE_NOTE } from './phone'
 
 /** Where build.ts puts the heavy half, from the site root. */
@@ -288,6 +289,8 @@ export class DramatisCreator extends HTMLElement {
   private view(where: 'view' | 'unity') {
     if (!this.app) return this.status('The creator is still loading.')
     if (this.working) return this.status('Still working on the last one…')
+    // In an app the host shows the page itself (viewIn).
+    if (creatorHost()) return void this.run((a) => a[where](null))
     // Opened now, in the click, or the browser blocks it as a pop-up.
     const opened = window.open('about:blank', '_blank')
     try {

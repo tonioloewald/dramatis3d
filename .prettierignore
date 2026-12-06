@@ -8,3 +8,5 @@ site/docs.json
 samples/unity/
 site/unity/player/
 www.last-good
+app/dist
+app/native

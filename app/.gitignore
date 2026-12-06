@@ -1,0 +1,2 @@
+# The staged web build (build.ts); tosijs-native's native/ ignores itself.
+dist/

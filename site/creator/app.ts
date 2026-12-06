@@ -1180,7 +1180,7 @@ export async function mountCreator(
     }
     handlers.exportJson = () => {
       const name = shell.name().trim() || 'character'
-      saveBytes(
+      void saveBytes(
         JSON.stringify(doc(name), null, 1),
         fileNameFor(name, 'character.json'),
         'application/json'

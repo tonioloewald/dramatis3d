@@ -26,6 +26,7 @@ import {
 import type { NamingProfile } from '../../src/contracts/profile'
 import { encodeShareLink, SHARE_FRAGMENT_KEY } from '../../src/contracts/share'
 import { UNITY_PATH, VIEWER_PATH, viewerUrl } from '../../src/contracts/handoff'
+import { creatorHost } from './host'
 import { putHandoff } from './handoff'
 
 /** What an action reports: a line for the status bar, and how it went. */
@@ -157,12 +158,17 @@ export async function exportGlb(
   }
 }
 
-/** Put bytes in the browser's downloads. */
-export function saveBytes(
+/**
+ * Put bytes in the browser's downloads, or hand them to the app's host (the
+ * share sheet). False: the person cancelled.
+ */
+export async function saveBytes(
   bytes: Uint8Array | string,
   name: string,
   type: string
-) {
+): Promise<boolean> {
+  const host = creatorHost()
+  if (host) return host.save(bytes, name, type)
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type }))
   a.download = name
@@ -170,6 +176,7 @@ export function saveBytes(
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  return true
 }
 
 const size = (n: number) =>
@@ -179,7 +186,8 @@ const size = (n: number) =>
 export async function downloadGlb(input: ExportInput): Promise<ActionResult> {
   const out = await exportGlb(input)
   if (!out.ok) return out
-  saveBytes(out.glb, out.fileName, 'model/gltf-binary')
+  if (!(await saveBytes(out.glb, out.fileName, 'model/gltf-binary')))
+    return { ok: true, message: `${out.fileName} was not saved.` }
   const n = glbLicences(out.glb).length
   return {
     ok: true,
@@ -205,7 +213,8 @@ export async function downloadVrm(input: ExportInput): Promise<ActionResult> {
     return { ok: false, message: explain(error, 'export the VRM') }
   }
   const fileName = fileNameFor(input.character.name, 'vrm')
-  saveBytes(vrm, fileName, 'model/gltf-binary')
+  if (!(await saveBytes(vrm, fileName, 'model/gltf-binary')))
+    return { ok: true, message: `${fileName} was not saved.` }
   const n = glbLicences(vrm).length
   return {
     ok: true,
@@ -278,7 +287,9 @@ export async function viewIn(
       )} is not on this site. The export worked: use Download GLB and open it in any glTF viewer.`
     )
   const url = viewerUrl(id, undefined, target.path)
-  if (opened) opened.location.href = url
+  const host = creatorHost()
+  if (host) host.view(url)
+  else if (opened) opened.location.href = url
   else if (!window.open(url, '_blank'))
     return { ok: false, message: `Pop-up blocked: open ${url}` }
   return { ok: true, message: `Opened ${out.fileName} in ${target.name}.` }
@@ -302,6 +313,15 @@ export async function shareLink(
     link = encodeShareLink(character, { base })
   } catch (error) {
     return { ok: false, message: explain(error, 'make a share link') }
+  }
+  const host = creatorHost()
+  if (host) {
+    const shared = await host.shareUrl(link.url, character.name || 'character')
+    return {
+      ok: true,
+      url: link.url,
+      message: shared ? 'Link shared.' : 'Share link ready.',
+    }
   }
   let copied = false
   try {

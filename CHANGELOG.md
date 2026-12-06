@@ -6,6 +6,17 @@ All notable changes to Dramatis. The format follows [Keep a Changelog](https://k
 
 ### Added
 
+- **Native apps** (`app/`, `bun run app`): the creator as an iOS, Mac and Android app on
+  tosijs-native 0.5.0 (a dev dependency), `com.loewald.dramatis`, in each platform's own web
+  view. In the app an export goes to the share sheet (Download GLB, VRM, the character file),
+  Share link shares the link, the site's other pages open in the browser, and View in three.js
+  shows the bundled viewer over the creator. The creator reads all of that from a host the app
+  sets (`site/creator/host.ts`); on the web there is none and nothing changes. The creator sits
+  inside the safe area (the bar ignores it). Not for the stores until it is considerably more
+  than the website. Checked on the Android emulator (all four routes) and the iOS Simulator
+  (starts, loads the character from the CDN). Known: the viewer draws exports untextured on
+  Android (tosijs-native's policy refuses three.js's `blob:` fetches), and Unity is not bundled.
+
 - **Trim the clips an export carries.** The Motion tab's clip has a playback bar (tosijs-3d 0.13.4's `playback3d`): play, scrub, speed, backwards, and trim handles. The preview loops over the trim, and an exported GLB carries the trimmed range under the clip's own name (`trimClip`). **best loop** moves the ends to where the poses match (`bestLoop`); **whole clip** drops the trim. Kept per clip as `settings.clipTrims` (fractions), in the character file and share links. It replaces the Motion tab's pause toggle. No library API change: the creator adds the cut clip to the clip source it exports from.
 - **The creator in an emulated headset, in CI** (`site/creator/headset.e2e.test.ts`, tosijs-3d's `xr-emulate` with Meta's iwer as a dev dependency): a session on a fake Quest 3 keeps drawing, and a controller's held trigger on the outfit opens the body's ring.
 - **Press and hold on the character** for a ring of what that part can change (tosijs-3d 0.13.3's `meshMenu`): the hair (style, colour, none), a garment (another one, or take it off, set apart so it isn't picked by accident), the eyes (colour, eye art) or the skin (the ten Monk tones). Drag toward a slice and let go. It works by mouse, touch, pad and in a headset, where it is how the creator works without its panel. A quick press or a drag still turns the view.

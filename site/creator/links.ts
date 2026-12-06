@@ -2,6 +2,8 @@
 // Dramatis menu on the scene's bar (app.ts) both list these. Site paths are
 // relative to the site root; the tosijs-3d builder is on its own site.
 
+import { creatorHost } from './host'
+
 export interface CreatorLink {
   label: string
   href: string
@@ -48,5 +50,7 @@ export const DOC_LINKS: CreatorLink[] = [
 
 /** Opens a link in a new tab, so the character being made stays put. */
 export function openLink(href: string): void {
+  const host = creatorHost()
+  if (host) return host.open(href)
   window.open(href, '_blank', 'noopener')
 }

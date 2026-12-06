@@ -31,6 +31,10 @@ TODO.md; reviews are in `reviews/`, spike and run reports in `reports/`.
   `~/local-secrets/tosijs-preview.env`; `bun run tunnel --link` prints a login link).
 - `bun run test-consumer`: packs the tarball, installs it with three and without Babylon, and
   imports both entries under node and bun. Run it before any publish.
+- `bun run app`: the native apps (tosijs-native, `app/`): stages the creator from `www/` (so
+  `bun run build` first) and builds iOS (Simulator), Mac and Android into `app/native/`;
+  `cd app && bunx tosijs-native run --target ios` (or android) opens one. Not for the stores
+  until it is considerably more than the website (owner, 2026-12-06).
 - `bun run typecheck`, `bun run format` (`bun run format:check` in CI). Prettier never touches markdown.
 - **Hand features and fixes over as a test checklist** (practices/testing.md): after your own
   checks, `bunx tosijs-checklist post checks.json` with `bun start` running, then
@@ -51,6 +55,9 @@ TODO.md; reviews are in `reviews/`, spike and run reports in `reports/`.
   (builds the CDN packs, and holds the per-pack licence JSONs), `../tosijs-3d-ensemble`
   (downstream: it depends on Dramatis). `CHARACTER-DESIGN.md` is on tosijs-3d's
   `character-design` branch only.
+- `app/` is the native apps' config and glue: the creator with tosijs-native as its host
+  (`site/creator/host.ts`: exports go to the share sheet, links to the browser, the bundled
+  viewer over the creator). On the web there is no host and nothing changes.
 - Agent worktrees go in `.claude/worktrees/` (gitignored and prettier-ignored).
 
 ## Invariants (from PLAN.md)
